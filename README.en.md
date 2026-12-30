@@ -1,4 +1,4 @@
-# MikuDesk 2.4.0
+# MikuDesk 2.4.1
 
 [Русский](README.md) · English
 
@@ -25,7 +25,7 @@ Run `MikuDesk.exe` after building. `MikuDesk.exe --safe` starts the Studio witho
 - **Magnetic 12 px Widget Grid, Calendar Notes & Daily Tasks** — 10 desktop widgets (Clock, Now Playing, cleaned 6-tab Audio Visualizer & Tape Deck, System Telemetry, Weather, World Clocks, Calendar, Snow Globe with independent timer, Focus Timer with lock/idle auto-pause, and Tasks).
   - **Magnetic Widget Grid (12 px):** snaps real card edges and centers to neighboring widgets, preserves alignment while resizing with `Ctrl + Wheel`, temporarily bypasses snapping with `Alt`, and includes a one-click **Align** action in Studio.
   - **Calendar & Tasks:** month navigation, per-date notes (`agenda.ini`) with day indicators, one-off and **daily recurring tasks** (auto-resetting each local day), individual row deletion, and a crisp DPI-aware input dialog.
-- **Built-in GitHub Auto-Updater, 11 WASAPI Audio Visualizers, Login/Restart Screens & Zen Mode (`Win + Alt + Z`)** — silent GitHub Release check when a MikuDesk release feed is configured when a MikuDesk release feed is configured when a MikuDesk release feed is configured when a MikuDesk release feed is configured with 1-click download & restart (or permanent "Do Not Disturb"), 11 procedural audio visualizers (including 3D Saturn in fullscreen `F11`), and customizable welcome/restart screens with `Esc` cancel.
+- **Built-in GitHub Auto-Updater, 11 WASAPI Audio Visualizers, Login/Restart Screens & Zen Mode (`Win + Alt + Z`)** — silent GitHub Release check when a MikuDesk release feed is configured with 1-click download & restart (or permanent "Do Not Disturb"), 11 procedural audio visualizers (including 3D Saturn in fullscreen `F11`), and customizable welcome/restart screens with `Esc` cancel.
 - **Windows 10/11 Compatibility, Efficiency & NVIDIA Instant Replay Safe** — universal x86-64 binary (`-mcpu=x86_64`, dynamic `MFPlat.DLL` loading for Windows N/LTSC editions), Media Foundation low-latency mode (`MF_LOW_LATENCY`), automatic memory release when Studio is minimized, fullscreen game auto-pause, and full **NVIDIA Instant Replay / ShadowPlay** & OBS compatibility (`WDA_NONE` on every window). Single portable `.exe` ( including all 6 embedded 1080p MP4 scenes).
 
 ## Building from source

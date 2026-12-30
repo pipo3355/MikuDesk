@@ -848,7 +848,7 @@ void systemPage(C &c) {
     {
         StaggerScope sg(c, 1);
         row(c, A_ECO, CX, 308, 404, tr(L"Экономия ресурсов", L"Power saving"),
-            tr(L"Пауза эффектов при перекрытии стола", L"Pause effects when desktop is covered"), p.eco != 0, 0xe945, 68);
+            tr(L"Меньше кадров в фоне, пауза под окнами", L"Lower background FPS, pause when covered"), p.eco != 0, 0xe945, 68);
         row(c, A_FOCUS_AUTOPAUSE, CX + 420, 308, 404, tr(L"Фокус без потерь", L"Auto-pause focus"),
             tr(L"Автопауза при блокировке, сне и простое", L"Pause on lock, sleep or inactivity"), p.focusAutoPause != 0, 0xe916, 68);
 

@@ -1589,8 +1589,9 @@ int tests(wstring mode) {
         check(p.widgets == (mask ^ (1 << 5)), "widget toggle");
         click(A_TAB + 3);
         click(A_HOVER);
+        int previousPixelMode = p.pixel;
         click(A_PIXEL);
-        check(!p.hover && !p.pixel, "dock settings");
+        check(!p.hover && p.pixel != previousPixelMode, "dock settings");
         click(A_OSD);
         bool mutedOsd = !p.osd;
         click(A_OSD);

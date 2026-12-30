@@ -574,9 +574,9 @@ struct LiveVideo {
                 uiPreviewBmp.reset(new Bitmap(uiPreviewW, uiPreviewH, uiPreviewW * 4,
                                               PixelFormat32bppPARGB, uiPreviewData.data()));
             }
-            if (previewPx.size() == uiPreviewData.size()) {
+            if (previewSeq != uiPreviewSeq && previewPx.size() == uiPreviewData.size()) {
                 memcpy(uiPreviewData.data(), previewPx.data(), uiPreviewData.size());
-                uiPreviewSeq = cur;
+                uiPreviewSeq = previewSeq;
             }
         } else if (!usingGpu && vidW > 0 && vidH > 0 && cpuPixels.size()==size_t(vidW)*vidH*4) {
             int dw = 0, dh = 0;
@@ -1103,7 +1103,12 @@ private:
                 stagingW=stagingH=0;
             }
             bool stored = false;
-            bool needPreview = wantPreview.load() && (GetTickCount64() - lastPreviewTick >= 30 || frameSeq.load() == 0);
+            bool needPreview = wantPreview.load() &&
+                               (GetTickCount64() - lastPreviewTick >= 1000u / maxFps.load() || !lastPreviewTick);
+            if (previewOnly && !needPreview) {
+                smp->Release();
+                continue;
+            }
 
             if (isHw && compositor.ready && compositor.dev && compositor.ctx && openedGen == compositor.deviceGen) {
                 IMFMediaBuffer *buf = nullptr;
@@ -1653,12 +1658,13 @@ struct VideoManager {
 
     void sync(bool deskActive, int deskSlot, bool deskPaused,
               bool previewActive, int previewSlot, bool previewPaused,
-              bool deskAllowHw = true) {
+              bool deskAllowHw = true, bool fullPreview = false) {
         wstring deskPath = deskActive ? resolveSlotPath(deskSlot) : L"";
         wstring prevPath = previewActive ? resolveSlotPath(previewSlot) : L"";
 
-        desk.setMaxFps(p.fps);
-        uiPreview.setMaxFps(std::min(p.fps, 30));
+        int previewFps = std::min(p.fps, p.eco && !fullPreview ? 15 : 30);
+        desk.setMaxFps(previewFps);
+        uiPreview.setMaxFps(previewFps);
 
         if (!deskPath.empty()) {
             bool sameAsPreview = !prevPath.empty() && prevPath == deskPath;

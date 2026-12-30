@@ -50,7 +50,7 @@ using Ticks = ULONGLONG;
 constexpr float PI = 3.1415926536f, TAU = 2 * PI;
 // Strict 4px / 8px studio grid: 240 sidebar + 28 pad + 824 content + 28 pad = 1120x720.
 constexpr int DW = 1120, DH = 720, COUNT = 10;
-constexpr const wchar_t *APP_VERSION = L"2.4.0";
+constexpr const wchar_t *APP_VERSION = L"2.4.1";
 
 enum Kind {
     CLOCK,
@@ -355,9 +355,9 @@ void notify(const wstring &s, int ms = 3200) {
 }
 
 struct Pref {
-    int bg = 0, effect = 1, mode = 0, accent = 0, speed = 40, intensity = 58, detail = 56, gain = 70,
+    int bg = 0, effect = 0, mode = 0, accent = 0, speed = 40, intensity = 58, detail = 56, gain = 70,
         opacity = 82;
-    int fps = 60, scale = 100, wall = 1, wpePass = 0, desk = 1, dock = 1, island = 1, bar = 1, pixel = 1, top = 1,
+    int fps = 60, scale = 100, wall = 1, wpePass = 0, desk = 1, dock = 1, island = 1, bar = 1, pixel = 0, top = 1,
         autohide = 0, hideTaskbar = 1, eco = 1, splash = 1, hover = 1, zoom = 1, focus = 25;
     int widgets = (1 << CLOCK) | (1 << MUSIC) | (1 << FACE) | (1 << SYSTEMINFO) | (1 << GLOBE), audio = 1,
         analog = 1, signal = 0, tape = 1;

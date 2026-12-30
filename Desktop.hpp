@@ -17,7 +17,7 @@ Ticks islandOpenAt = 0;
 bool particlesShown = false;
 int paintedBg = -1;
 wstring paintedPath, paintedVideoPath;
-Ticks nextCheck = 0, slowTime = 0, imageTime = 0, fxTime = 0, wakeDock = 0, entered = 0, leaving = 0;
+Ticks nextCheck = 0, slowTime = 0, imageTime = 0, studioLiveTime = 0, fxTime = 0, wakeDock = 0, entered = 0, leaving = 0;
 HWND dragging = nullptr;
 POINT orig{}, origin{};
 bool moved = false;
@@ -1032,7 +1032,8 @@ void drawEffect() {
 
     if (wallUseDComp) {
         // Render ambient FX onto premultiplied overlay visual directly on top of live video or static art!
-        float cap = min(1.f, (sparse()?1600.f:1920.f) / float(max(sw, sh)));
+        float maxSide = p.eco ? 960.f : (sparse() ? 1600.f : 1920.f);
+        float cap = min(1.f, maxSide / float(max(sw, sh)));
         int fw = max(1, int(lroundf(sw * cap))), fh = max(1, int(lroundf(sh * cap)));
         fxBuf.reset(fw, fh);
         if (!fxBuf.bitmap || !fxBuf.data) return;
@@ -1456,7 +1457,7 @@ void tick() {
     bool previewVideoWant = stageNeedsVideo || (studioNeedsVideo && !showWnd);
     bool deskVideoPaused = paused || locked || !active;
     bool previewVideoPaused = paused || locked;
-    videoMgr.sync(deskVideoWant, wallLib::desktopSlot(), deskVideoPaused, previewVideoWant, choice, previewVideoPaused, wallUseDComp);
+    videoMgr.sync(deskVideoWant, wallLib::desktopSlot(), deskVideoPaused, previewVideoWant, choice, previewVideoPaused, wallUseDComp, stageNeedsVideo);
 
     // Present new decoded live video/GIF frame to desktop wallpaper (zero-copy GPU DComp OR Win10 CPU ULW fallback)
     bool wallUpdated = false;
@@ -1491,7 +1492,7 @@ void tick() {
         uint64_t seq = (videoMgr.desk.isOpen() && videoMgr.desk.path == vp)
                            ? videoMgr.desk.frameSeq.load()
                            : videoMgr.uiPreview.frameSeq.load();
-        if (seq != lastPreviewVideoSeq && (stageNeedsVideo || n >= imageTime)) {
+        if (seq != lastPreviewVideoSeq && (stageNeedsVideo || n >= studioLiveTime)) {
             lastPreviewVideoSeq = seq;
             previewFrameReady = true;
         }
@@ -1534,8 +1535,11 @@ void tick() {
             }
         }
     }
-    if ((live && due && !paused && (page == 4 || particlesEnabled())) || (studioNeedsVideo && previewFrameReady))
+    bool studioLiveDue = live && due && !paused && (page == 4 || particlesEnabled());
+    if ((studioLiveDue || (studioNeedsVideo && previewFrameReady)) && n >= studioLiveTime) {
+        studioLiveTime = n + ((p.eco && page != 4) ? max(frame, 66) : frame);
         InvalidateRect(mainWnd, nullptr, FALSE);
+    }
 
     if (showWnd) {
         batchingDComp = prevBatch;
@@ -1689,7 +1693,7 @@ void tick() {
             int rate = 1000;
             if (k == CLOCK) {
                 // Continuous 60fps millisecond sweep for analog clock; 1Hz for digital clock.
-                rate = (p.analog && animate) ? frame : 980;
+                rate = (p.analog && animate) ? (p.eco ? max(frame, 50) : frame) : 980;
             } else if (k == FOCUS || k == WORLD || k == SYSTEMINFO || k == BARR || k == BARL) {
                 rate = 980;
             } else if (k == GLOBE) {
@@ -1710,7 +1714,8 @@ void tick() {
         }
 
         // Pace CPU ambient FX at ~24fps during active Dock/Island motion so pointer animations stay locked 60fps.
-        int fxInterval = (dockAnimating || islandMorphing) ? max(frame, 42) :
+        int fxInterval = p.eco ? max(frame, 50) :
+                         (dockAnimating || islandMorphing) ? max(frame, 42) :
                          sparse() ? max(frame, 33) : frame;
         if (animate && wallRenderActive() && particlesEnabled() && n >= fxTime) {
             fxTime = n + fxInterval;
