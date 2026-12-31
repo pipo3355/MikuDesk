@@ -301,7 +301,7 @@ bool open(HWND dock, POINT anchor, RECT monitor, float dpiScale) {
     if (scale <= 0.f) return false;
     RECT rect = popupRect(anchor, monitor, scale);
     window = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST, className,
-                              tr(L"Приложения MikuDesk", L"MikuDesk applications"), WS_POPUP,
+                              tr(L"Приложения MikuDesk", L"MikuDesk applications"), WS_POPUP | WS_CLIPCHILDREN,
                               rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
                               dock, nullptr, inst, nullptr);
     if (!window) return false;

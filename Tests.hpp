@@ -1636,9 +1636,10 @@ int tests(wstring mode) {
             if (launcher::visible()) {
                 launcher::setTab(false);
                 wchar_t cue[80]{};
-                check(!launcher::pinned.empty() && launcher::results.size() == launcher::pinned.size() &&
-                          SendMessageW(launcher::edit, EM_GETCUEBANNER, reinterpret_cast<WPARAM>(cue), std::size(cue)) &&
-                          *cue, "show dock pins and the native search prompt");
+                check(!launcher::pinned.empty() && launcher::results.size() == launcher::pinned.size(),
+                      "show dock pins in the dedicated menu");
+                check(SendMessageW(launcher::edit, EM_GETCUEBANNER, reinterpret_cast<WPARAM>(cue), std::size(cue)) &&
+                          *cue, "show the native search prompt");
             }
             check(until(6000, [] { return !launcher::loading && !launcher::apps.empty(); }),
                   "load installed applications asynchronously from Windows");
