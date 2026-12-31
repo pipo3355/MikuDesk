@@ -1,4 +1,4 @@
-# MikuDesk 2.5.0
+# MikuDesk 2.5.1
 
 [Русский](README.md) · English
 
@@ -6,7 +6,7 @@ Portable x64 desktop studio for Windows 10 and 11. MikuDesk is based on [TetoDes
 
 Run `MikuDesk.exe` after building. `MikuDesk.exe --safe` starts the Studio without taking over the desktop or Windows taskbar. The app reads the existing `%LOCALAPPDATA%\TetoDesk` profile.
 
-The Applications button in the dock opens the MikuDesk launcher with pinned shortcuts and installed-app search. Use the arrow keys to select, Enter to open, or Esc to close. The Windows key opens the standard Start menu.
+The Applications button in the dock opens the MikuDesk launcher with pinned shortcuts and installed-app search. Windows Settings, Account, and Power are in the footer. Use the arrow keys to select, Enter to open, Tab to focus the footer, or Esc to close. The Windows key opens the standard Start menu.
 
 ## Features
 

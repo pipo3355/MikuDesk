@@ -1660,6 +1660,40 @@ int tests(wstring mode) {
                       "Enter submits the filtered app and dismisses the menu");
             }
             launcher::hide();
+            check(launcher::open(mainWnd, {-4550, -900}, monitor, 1.f), "reopen applications menu");
+            if (launcher::visible()) {
+                until(4000, [] { return !launcher::loading; });
+                Surface preview(launcher::width, launcher::height);
+                auto clickLauncher = [&](int id) {
+                    if (!launcher::visible() || !preview.bitmap) return false;
+                    // This QA window is intentionally offscreen and Windows can skip its WM_PAINT.
+                    { C c(preview.bitmap.get(), 1, &launcher::buttons); launcher::paint(c); }
+                    for (auto hit : launcher::buttons.hits) if (hit.id == id) {
+                        auto at = MAKELPARAM(lroundf((hit.x + hit.w * .5f) * launcher::scale),
+                                             lroundf((hit.y + hit.h * .5f) * launcher::scale));
+                        HWND window = launcher::window;
+                        SendMessageW(window, WM_LBUTTONDOWN, MK_LBUTTON, at);
+                        SendMessageW(window, WM_LBUTTONUP, 0, at);
+                        return true;
+                    }
+                    return false;
+                };
+                launcher::testSystemAction = 0;
+                check(clickLauncher(launcher::sessionButton) && launcher::panel == launcher::Panel::session &&
+                          clickLauncher(launcher::backButton) && launcher::panel == launcher::Panel::apps,
+                      "account button opens session controls and Back returns to apps");
+                check(clickLauncher(launcher::powerButton) && launcher::panel == launcher::Panel::power,
+                      "power button opens dedicated controls");
+                check(clickLauncher(launcher::shutdownAction) && launcher::panel == launcher::Panel::confirm &&
+                          launcher::testSystemAction == 0, "shutdown requires confirmation");
+                launcher::key(VK_RETURN);
+                check(launcher::panel == launcher::Panel::power && launcher::testSystemAction == 0,
+                      "confirmation defaults to cancel");
+                check(clickLauncher(launcher::shutdownAction) && clickLauncher(launcher::confirmButton) &&
+                          launcher::testSystemAction == launcher::shutdownAction && !launcher::visible(),
+                      "confirmed shutdown dispatches exactly the chosen command");
+            }
+            launcher::hide();
         }
         click(A_TO_TRAY);
         check(!IsWindowVisible(mainWnd), "hide studio");
