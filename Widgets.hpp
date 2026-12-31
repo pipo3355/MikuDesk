@@ -582,8 +582,8 @@ int dockWidth() {
 
 const wstring &dockLabel(int id) {
     static const wstring labels[2][6] = {
-        {L"MikuDesk", L"Пуск", L"Настроить док", L"Корзина", L"Свернуть все окна", L"Другие приложения"},
-        {L"MikuDesk", L"Start", L"Dock settings", L"Recycle Bin", L"Minimize all windows", L"More apps"}};
+        {L"MikuDesk", L"Приложения", L"Настроить док", L"Корзина", L"Свернуть все окна", L"Другие приложения"},
+        {L"MikuDesk", L"Applications", L"Dock settings", L"Recycle Bin", L"Minimize all windows", L"More apps"}};
     const auto &[studio,start,config,trash,desk,more]=labels[english?1:0];
     static const wstring none;
     static wstring trayTip;

@@ -2,6 +2,7 @@
 #include "Studio.hpp"
 #include "Compositor.hpp"
 #include "Video.hpp"
+#include "Launcher.hpp"
 
 constexpr auto mainClass = L"MikuDesk.Studio.1";
 constexpr auto tileClass = L"MikuDesk.Layer.1";
@@ -1205,6 +1206,7 @@ void updateDesk(bool hard) {
         wallDCompBroken = false;
     }
     if (!deskOn()) {
+        launcher::hide();
         freeTiles();
         syncTaskbar(true);
         videoMgr.desk.close();
@@ -1311,7 +1313,7 @@ wstring peekHoverKey;
 Ticks peekLeaveAt = 0;
 
 void updateWinPeekHover(Ticks n, POINT pt, Tile &d) {
-    if (testing || closing || modal || dragging || motion.dockReordering || systray::isAnyOpen() ||
+    if (testing || closing || modal || dragging || motion.dockReordering || systray::isAnyOpen() || launcher::visible() ||
         !deskOn() || !p.dock || !d.visible || game || showWnd || locked) {
         peekHoverAt = 0;
         peekHoverKey.clear();
@@ -1622,6 +1624,7 @@ void tick() {
             motion.dockNeedsPaint = true;
         }
         if (p.dock && dockAbove() && !testing && (game || showWnd || locked)) {
+            launcher::hide();
             if (systray::ctxMenu.visible) systray::ctxMenu.hide();
             if (systray::flyout.visible) systray::flyout.hide();
             if (systray::engine.isOverflowOpen()) systray::engine.closeOverflow();
@@ -1641,7 +1644,8 @@ void tick() {
                 dockEdgeSince = 0;
             }
             bool overVisible = d.visible && !hiddenDock && inTile(d, pt, 8);
-            bool reveal = overVisible || systray::isAnyOpen() || winPeek.visible || (atEdge && n >= dockEdgeSince + 110);
+            bool reveal = overVisible || launcher::visible() || systray::isAnyOpen() || winPeek.visible ||
+                          (atEdge && n >= dockEdgeSince + 110);
             if (reveal) wakeDock = n + 750;
             hiddenDock = n > wakeDock;
             motion.dockHiddenTarget = hiddenDock;

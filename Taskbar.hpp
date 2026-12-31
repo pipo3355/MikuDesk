@@ -7,6 +7,7 @@
 // Only the tracker owns shell/COM objects. Published icons are immutable and the UI
 // owns its copy of each window list, even while a native popup pumps messages.
 constexpr UINT wmDockReady = WM_APP + 15, wmDockVolume = WM_APP + 16, wmDockError = WM_APP + 17;
+constexpr UINT wmLauncherReady = WM_APP + 31;
 constexpr int MAX_PINS = 12;
 constexpr auto appsFolder = L"shell:AppsFolder\\";
 
@@ -41,6 +42,39 @@ struct DockSnapshot {
 vector<DockApp> pins, openApps;
 
 namespace taskbar {
+using AppIdList = std::shared_ptr<ITEMIDLIST>;
+struct InstalledApp {
+    wstring name;
+    AppIdList id;
+};
+
+std::unique_ptr<vector<InstalledApp>> installedApps(const std::atomic<bool> &stopping) {
+    auto result = std::make_unique<vector<InstalledApp>>();
+    PIDLIST_ABSOLUTE folderId = nullptr;
+    if (FAILED(SHParseDisplayName(L"shell:AppsFolder", nullptr, &folderId, 0, nullptr)) || !folderId) return result;
+    AppIdList root(folderId, CoTaskMemFree);
+    Ref<IShellFolder> desktop, folder;
+    Ref<IEnumIDList> entries;
+    if (FAILED(SHGetDesktopFolder(desktop.put())) ||
+        FAILED(desktop->BindToObject(root.get(), nullptr, IID_IShellFolder, folder.out())) ||
+        FAILED(folder->EnumObjects(nullptr, SHCONTF_FOLDERS | SHCONTF_NONFOLDERS, entries.put())) || !entries)
+        return result;
+    PITEMID_CHILD child = nullptr;
+    while (!stopping && entries->Next(1, &child, nullptr) == S_OK) {
+        std::unique_ptr<ITEMIDLIST, decltype(&CoTaskMemFree)> relative(child, CoTaskMemFree);
+        AppIdList absolute(ILCombine(root.get(), relative.get()), CoTaskMemFree);
+        LPWSTR name = nullptr;
+        if (absolute && SUCCEEDED(SHGetNameFromIDList(absolute.get(), SIGDN_NORMALDISPLAY, &name)) && name) {
+            std::unique_ptr<wchar_t, decltype(&CoTaskMemFree)> label(name, CoTaskMemFree);
+            if (*name) result->push_back({name, std::move(absolute)});
+        }
+    }
+    std::stable_sort(result->begin(), result->end(), [](const InstalledApp &a, const InstalledApp &b) {
+        return CompareStringOrdinal(a.name.c_str(), -1, b.name.c_str(), -1, TRUE) == CSTR_LESS_THAN;
+    });
+    return result;
+}
+
 wstring imagePath(HANDLE process) {
     wchar_t path[4096]{};
     DWORD n = 4096;
@@ -602,6 +636,9 @@ struct Tracker {
     }
     vector<VolumeRequest> volumeQueue;
     vector<wstring> launches;
+    AppIdList launcherLaunch;
+    bool launcherRequested = false;
+    std::unique_ptr<vector<InstalledApp>> launcherReady;
     wstring settingsBuffer, settingsFile;
     std::unique_ptr<DockSnapshot> ready;
     wstring volumeKey;
@@ -648,6 +685,27 @@ struct Tracker {
 #endif
         std::lock_guard<std::mutex> guard(lock);
         launches.push_back(path);
+        SetEvent(wake);
+    }
+    bool requestLauncher() {
+        if (!wake) return false;
+        std::lock_guard<std::mutex> guard(lock);
+        launcherRequested = true;
+        SetEvent(wake);
+        return true;
+    }
+    std::unique_ptr<vector<InstalledApp>> takeLauncher() {
+        std::lock_guard<std::mutex> guard(lock);
+        return std::move(launcherReady);
+    }
+    void launchInstalled(const AppIdList &id) {
+        if (!id || !wake) return;
+#ifdef MIKU_TEST
+        ++testLaunches;
+        return;
+#endif
+        std::lock_guard<std::mutex> guard(lock);
+        launcherLaunch = id;
         SetEvent(wake);
     }
     bool save(const wstring &file, const wstring &data) {
@@ -740,13 +798,16 @@ struct Tracker {
         vector<VolumeRequest> requests;
         vector<wstring> paths;
         wstring data, file;
-        bool reset = false;
+        AppIdList app;
+        bool reset = false, loadLauncher = false;
         {
             std::lock_guard<std::mutex> guard(lock);
             reset = std::exchange(refresh, false);
             if(std::exchange(rescan,false)) due=now()+100;
             requests.swap(volumeQueue);
             paths.swap(launches);
+            app = std::move(launcherLaunch);
+            loadLauncher = std::exchange(launcherRequested, false);
             data.swap(settingsBuffer);
             file.swap(settingsFile);
         }
@@ -770,6 +831,22 @@ struct Tracker {
         }
         for (auto &path : paths)
             if (!launchApp(path)) PostMessageW(target, wmDockError, 0, 0);
+        if (app) {
+            SHELLEXECUTEINFOW launch{sizeof(launch)};
+            launch.fMask = SEE_MASK_INVOKEIDLIST | SEE_MASK_FLAG_NO_UI;
+            launch.lpIDList = app.get();
+            launch.nShow = SW_SHOWNORMAL;
+            if (!ShellExecuteExW(&launch)) PostMessageW(target, wmDockError, 0, 0);
+        }
+        if (loadLauncher && !stopping) {
+            auto catalog = installedApps(stopping);
+            if (stopping) return;
+            {
+                std::lock_guard<std::mutex> guard(lock);
+                launcherReady = std::move(catalog);
+            }
+            PostMessageW(target, wmLauncherReady, 0, 0);
+        }
     }
     void loop() {
         auto hr = OleInitialize(nullptr);
@@ -836,6 +913,7 @@ struct Tracker {
         CloseHandle(wake);
         thread = wake = nullptr;
         ready.reset();
+        launcherReady.reset();
     }
 };
 inline Tracker tracker;

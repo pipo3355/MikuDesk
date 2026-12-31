@@ -1,10 +1,12 @@
-# MikuDesk 2.4.2
+# MikuDesk 2.5.0
 
 [Русский](README.md) · English
 
 Portable x64 desktop studio for Windows 10 and 11. MikuDesk is based on [TetoDesk](https://github.com/Whitelord11111/TetoDesk) and includes six silent Hatsune Miku live wallpapers, turquoise accents, and a new Windows icon.
 
 Run `MikuDesk.exe` after building. `MikuDesk.exe --safe` starts the Studio without taking over the desktop or Windows taskbar. The app reads the existing `%LOCALAPPDATA%\TetoDesk` profile.
+
+The Applications button in the dock opens the MikuDesk launcher with pinned shortcuts and installed-app search. Use the arrow keys to select, Enter to open, or Esc to close. The Windows key opens the standard Start menu.
 
 ## Features
 

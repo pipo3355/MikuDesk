@@ -50,7 +50,7 @@ using Ticks = ULONGLONG;
 constexpr float PI = 3.1415926536f, TAU = 2 * PI;
 // Strict 4px / 8px studio grid: 240 sidebar + 28 pad + 824 content + 28 pad = 1120x720.
 constexpr int DW = 1120, DH = 720, COUNT = 10;
-constexpr const wchar_t *APP_VERSION = L"2.4.2";
+constexpr const wchar_t *APP_VERSION = L"2.5.0";
 
 enum Kind {
     CLOCK,

@@ -1007,6 +1007,9 @@ LRESULT CALLBACK mainProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         dockUpdatePending = true;
         receiveDock();
         return 0;
+    case wmLauncherReady:
+        launcher::receive();
+        return 0;
     case wmDockVolume: {
         wstring key;
         int level = 0;
@@ -1613,6 +1616,7 @@ void startMain() {
     appIcon = (HICON)LoadImageW(inst, MAKEINTRESOURCEW(1), IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED);
     addClass(quick::className,quick::proc);
     addClass(mainClass, mainProc);
+    addClass(launcher::className, launcher::proc);
     addClass(tileClass, tileProc);
     addClass(screenClass, stageProc);
     addClass(L"MikuDesk.Query", queryProc);
@@ -1641,6 +1645,7 @@ void startMain() {
 
 void cleanup() {
     closing = true;
+    launcher::hide();
     quick::destroy();
     if(recovery::armed)recovery::healthy();
     wheelInput::stop();

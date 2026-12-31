@@ -1087,11 +1087,18 @@ void useAction(int id, int kind) {
             showStudio(3);
             return;
         case A_OPEN_START: {
-            INPUT a[2]{};
-            a[0].type = a[1].type = INPUT_KEYBOARD;
-            a[0].ki.wVk = a[1].ki.wVk = VK_LWIN;
-            a[1].ki.dwFlags = KEYEVENTF_KEYUP;
-            SendInput(2, a, sizeof(INPUT));
+            const auto &dock = tiles[DOCK];
+            if (!dock.handle || !dock.visible) return;
+            int slot = motion.rail.index(A_OPEN_START);
+            float center = dockWidth() * .5f;
+            if (slot >= 0) center += motion.rail.slots[slot].x;
+            quick::hide();
+            winPeek.hide();
+            systray::ctxMenu.hide();
+            systray::flyout.hide();
+            POINT anchor{dock.x + int(lroundf(center * dock.z)), dock.y};
+            if (!launcher::open(dock.handle, anchor, displays::active.rect, ds))
+                notify(tr(L"Не удалось открыть список приложений", L"Could not open the app list"));
             return;
         }
         case A_TRASH:

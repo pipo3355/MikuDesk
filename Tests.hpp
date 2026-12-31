@@ -1630,6 +1630,36 @@ int tests(wstring mode) {
         click(A_TAB + 6);
         click(A_FPS);
         check(p.fps == 30, "fps setting");
+        {
+            RECT monitor{-5000, -1800, -3400, -800};
+            check(launcher::open(mainWnd, {-4550, -900}, monitor, 1.f), "open dedicated applications menu");
+            if (launcher::visible()) {
+                launcher::setTab(false);
+                wchar_t cue[80]{};
+                check(!launcher::pinned.empty() && launcher::results.size() == launcher::pinned.size() &&
+                          SendMessageW(launcher::edit, EM_GETCUEBANNER, reinterpret_cast<WPARAM>(cue), std::size(cue)) &&
+                          *cue, "show dock pins and the native search prompt");
+            }
+            check(until(6000, [] { return !launcher::loading && !launcher::apps.empty(); }),
+                  "load installed applications asynchronously from Windows");
+            if (launcher::visible() && !launcher::apps.empty()) {
+                launcher::setTab(true);
+                Surface preview(launcher::width, launcher::height);
+                if (preview.bitmap) {
+                    { C c(preview.bitmap.get()); launcher::paint(c); }
+                    checkPng(preview.bitmap.get(), qa + L"Launcher.png");
+                }
+                auto name = launcher::apps.front().name;
+                SetWindowTextW(launcher::edit, name.c_str());
+                check(launcher::results.size() >= 1 && launcher::selection == 0,
+                      "native search field filters the apps");
+                unsigned launches = taskbar::tracker.testLaunches;
+                SendMessageW(launcher::edit, WM_KEYDOWN, VK_RETURN, 0);
+                check(taskbar::tracker.testLaunches == launches + 1 && !launcher::visible(),
+                      "Enter submits the filtered app and dismisses the menu");
+            }
+            launcher::hide();
+        }
         click(A_TO_TRAY);
         check(!IsWindowVisible(mainWnd), "hide studio");
         SendMessageW(mainWnd, wmTray, 0, WM_LBUTTONUP);
