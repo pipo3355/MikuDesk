@@ -149,6 +149,12 @@ struct RegistryHint {
     wstring exePath;
 };
 
+struct TrayProcessAlias {
+    const wchar_t *needle;
+    const wchar_t *proc;
+    constexpr TrayProcessAlias(const wchar_t *label, const wchar_t *process) : needle(label), proc(process) {}
+};
+
 struct TrayIconResolver {
     vector<RegistryHint> regHints;
     std::unordered_map<wstring, wstring> procMap; // lower baseName -> full exe path
@@ -226,8 +232,8 @@ struct TrayIconResolver {
         if (ln.empty()) return {};
 
         // 1. High-confidence known aliases for popular tray processes
-        static const struct { const wchar_t *needle; const wchar_t *proc; } kAliases[] = {
-            {L"mikudesk"},
+        static constexpr TrayProcessAlias kAliases[] = {
+            {L"mikudesk", L"mikudesk"},
             {L"диспетчер задач", L"taskmgr"},
             {L"task manager", L"taskmgr"},
             {L"riot vanguard", L"vgtray"},
@@ -1285,8 +1291,8 @@ inline wstring inferTrayProcBase(const TrayItem &item) {
     if (!item.exePath.empty()) return TrayIconResolver::lowerCopy(baseName(item.exePath));
     wstring ln = TrayIconResolver::lowerCopy(item.name);
     wstring lr = TrayIconResolver::lowerCopy(item.rawName);
-    static const struct { const wchar_t *needle; const wchar_t *proc; } kAliases[] = {
-        {L"mikudesk"},
+    static constexpr TrayProcessAlias kAliases[] = {
+        {L"mikudesk", L"mikudesk"},
         {L"диспетчер задач", L"taskmgr"},
         {L"task manager", L"taskmgr"},
         {L"riot vanguard", L"vgtray"},

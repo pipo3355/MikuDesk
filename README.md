@@ -1,4 +1,4 @@
-# MikuDesk 2.4.1
+# MikuDesk 2.4.2
 
 Русский · [English](README.en.md)
 

@@ -2596,6 +2596,16 @@ int offlineTests() {
     paintCost();
     closeAndLayoutQa();
     {
+        systray::TrayIconResolver resolver;
+        resolver.procMap.emplace(L"mikudesk", exe);
+        systray::TrayItem item;
+        item.name = L"MikuDesk";
+        item.rawName = L"MikuDesk — Studio";
+        check(resolver.matchExe(item.name, item.rawName) == exe &&
+                  systray::inferTrayProcBase(item) == L"mikudesk",
+              "MikuDesk tray label resolves to its process in both tray paths");
+    }
+    {
         auto cfg=p; bool savedPause=paused;
         Surface x(160,160),y(160,160);
         motion.globeSwirlPhase=1;
